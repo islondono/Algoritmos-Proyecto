@@ -1,0 +1,5 @@
+algoritmo,razon_tiempo_150_30,razon_T_150_30,a_ms,b_us_por_consulta,R2
+bt_peor_caso,4.224,5.000,4.543,0.1752,0.9998
+successive_halving,1.180,1.389,8.883,0.1686,0.9997
+busqueda_local,1.001,1.000,,,
+bt_cota_optimista,3.375,cota_superior,,,

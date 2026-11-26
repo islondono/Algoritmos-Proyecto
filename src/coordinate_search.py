@@ -3,8 +3,8 @@ Proyecto ADA 2026-2 - Algoritmo 3: Busqueda local por descenso de coordenadas.
 
 Parametros fijados con el equipo:
   n0 = 30 con MUESTRA FIJA: en toda la ejecucion se usan las mismas 30
-  primeras instancias. Estructura de C = {5, 6, 8, 4, 4}, k_max = 8, asi que
-  una pasada = 5 + 6 + 8 + 4 + 4 = 27 evaluaciones = 27 * n0 = 810 consultas.
+  primeras instancias. Estructura de C = {8, 8, 8, 8, 8}, k_max = 8, asi que
+  una pasada = 8 + 8 + 8 + 8 + 8 = 40 evaluaciones = 40 * n0 = 1200 consultas.
   Termina SOLO por convergencia (una pasada completa sin cambios), sin limite
   de iteraciones.
 
@@ -15,7 +15,7 @@ actualizada, y se repite hasta que una pasada completa no cambie nada.
 Terminacion garantizada: solo se cambia de opcion si la mejora es ESTRICTA.
 Con muestra fija, la precision estimada toma n0 + 1 = 31 valores, asi que hay
 a lo sumo 30 pasadas con cambios + 1 pasada final de confirmacion:
-    I <= n0 + 1 = 31   ->   T <= 31 * 27 * 30 = 25 110 consultas.
+    I <= n0 + 1 = 31   ->   T <= 31 * 40 * 30 = 37 200 consultas.
 
 Decisiones de implementacion (el documento no las fija):
   - Configuracion inicial: aleatoria uniforme con semilla fija (reproducible),
@@ -30,7 +30,7 @@ import random
 from instancias import K
 
 N0 = 30
-EVALS_POR_PASADA = sum(K)          # 27
+EVALS_POR_PASADA = sum(K)          # 40
 SEMILLA_INICIAL = 0
 SEMILLA_DESEMPATE = 0
 

@@ -3,7 +3,7 @@ Proyecto ADA 2026-2 - Algoritmo 1: Backtracking con poda por cota superior.
 
 Arbol de 5 niveles (una categoria por nivel). Cada hoja es una configuracion
 completa y se evalua sobre las n instancias (costo n consultas).
-Peor caso (la poda no descarta ramas): T(|C|, n) = |C|*n = 3840*n.
+Peor caso (la poda no descarta ramas): T(|C|, n) = |C|*n = 32768*n.
 
 Medicion de poda: ademas de las consultas, se cuenta cuantas ramas se podan y
 cuantas hojas (configuraciones) se dejan de evaluar. Invariante de control:

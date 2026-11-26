@@ -12,7 +12,7 @@ Metodo de medicion:
     el minimo y el maximo quedan en el CSV.
   - Se mide solo la ejecucion del algoritmo. Quedan fuera la generacion del
     modelo sintetico y, en Successive Halving, la construccion de la lista de
-    las 3840 configuraciones (es O(|C|) y no depende de n).
+    las |C| configuraciones (es O(|C|) y no depende de n).
 
 Contraste con la teoria:
   T(n) esta en consultas y el tiempo en segundos, asi que se ajusta
@@ -42,14 +42,14 @@ import matplotlib.pyplot as plt                      # noqa: E402
 from matplotlib.lines import Line2D                  # noqa: E402
 from matplotlib.ticker import FuncFormatter          # noqa: E402
 
-from instancias import C_TOTAL, TAMANOS_N, Evaluador, generar_modelo  # noqa: E402
+from instancias import C_TOTAL, K, TAMANOS_N, Evaluador, generar_modelo  # noqa: E402
 from backtracking import CotaOptimista, backtracking, cota_trivial    # noqa: E402
 from successive_halving import (construir_configuraciones,            # noqa: E402
                                 costo_teorico, successive_halving)
 from coordinate_search import (EVALS_POR_PASADA, N0 as N0_LOCAL,      # noqa: E402
                                configuracion_inicial, coordinate_search)
 
-B = 62610
+B = 535252   # costo exacto de Successive Halving con |C| = 32768, n = 150
 CARPETA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resultados")
 
 # Identificadores (CSV) y nombres (graficas) de cada serie.
@@ -225,7 +225,7 @@ def imprimir_resumen(res):
 # Graficas
 # ---------------------------------------------------------------------------
 def espaciado(x):
-    """Miles con espacio: 62610 -> '62 610'."""
+    """Miles con espacio: 535252 -> '535 252'."""
     return f"{int(round(x)):,}".replace(",", " ")
 
 
@@ -281,9 +281,9 @@ def grafica_tiempos(por_alg, res, ruta):
          f"Peor caso: T(n) = {C_TOTAL:,}·n".replace(",", " ")
          + f"   ·   R² = {res[BT_PEOR]['r2']:.3f}"),
         (SH, "Successive Halving",
-         "T(n) = Σ ceil(3840/2^r)·mín(2·2^r, n)   ·   " f"R² = {res[SH]['r2']:.3f}"),
+         f"T(n) = Σ ceil({espaciado(C_TOTAL)}/2^r)·mín(2·2^r, n)   ·   " f"R² = {res[SH]['r2']:.3f}"),
         (LS, "Búsqueda local por coordenadas",
-         f"T = I·27·30 = {espaciado(por_alg[LS][0]['T_teorico'])}, constante en n"),
+         f"T = I·{sum(K)}·{N0_LOCAL} = {espaciado(por_alg[LS][0]['T_teorico'])}, constante en n"),
     ]
     for ax, (clave, titulo, formula) in zip(axes, paneles):
         limpiar_ejes(ax)
@@ -351,11 +351,11 @@ def grafica_consultas(por_alg, ruta):
                     fontsize=9, color=TINTA)
 
     ax.plot([26, ns[-1]], [B, B], color=TINTA_2, linewidth=1.0, zorder=2)  # no cruza las etiquetas
-    ax.annotate(f"B = {espaciado(B)} (presupuesto)", (ns[0], B), xytext=(0, 6),
+    ax.annotate(f"B = {espaciado(B)}", (ns[0], B), xytext=(26, 6),
                 textcoords="offset points", fontsize=9, color=TINTA_2, va="bottom")
 
     ax.set_xlim(26, 232)
-    ax.set_ylim(1000, 1.3e6)
+    ax.set_ylim(1000, 1.6e7)
     ax.set_xticks(ns)
     ax.yaxis.set_major_formatter(FuncFormatter(compacto))
     ax.set_xlabel("n (instancias)", fontsize=9.5)
@@ -364,10 +364,10 @@ def grafica_consultas(por_alg, ruta):
              fontweight="semibold", color=TINTA)
     fig.text(0.09, 0.895, "Valores medidos. Backtracking sin poda, Successive Halving y búsqueda "
              "local coinciden exactamente con su T(n);\ncon la poda, el backtracking queda "
-             "muy por debajo de su cota 3 840·n.", fontsize=9.5, color=TINTA_2, va="top")
-    fig.text(0.09, 0.03, "Con n = 150, Successive Halving consume exactamente B. "
+             f"por debajo de su cota {espaciado(C_TOTAL)}·n.", fontsize=9.5, color=TINTA_2, va="top")
+    fig.text(0.09, 0.012, "B es el presupuesto de consultas; con n = 150, Successive Halving consume exactamente B.\n"
              "Backtracking con poda: solo se cuentan las evaluaciones de f, no los "
-             "chequeos de la cota.", fontsize=8.5, color=TINTA_2)
+             "chequeos de la cota.", fontsize=8.5, color=TINTA_2, va="bottom")
     fig.savefig(ruta, dpi=200)
     plt.close(fig)
 

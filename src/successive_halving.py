@@ -2,13 +2,14 @@
 Proyecto ADA 2026-2 - Algoritmo 2: Divide y Venceras por rondas (Successive Halving).
 
 Parametros fijados con el equipo:
-  |C| = 3840, n0 = 2, redondeo hacia arriba al reducir candidatos,
+  |C| = 32768 = 2**15, n0 = 2, redondeo hacia arriba al reducir candidatos,
   preguntas en la ronda r: n_r = min(n0 * 2**r, n),
   rondas hasta quedar una unica configuracion ganadora.
 
-Candidatos en la ronda r: c_r = ceil(|C| / 2**r)   (3840, 1920, ..., 15, 8, 4, 2)
+Candidatos en la ronda r: c_r = ceil(|C| / 2**r)   (32768, 16384, ..., 4, 2)
+Como |C| es potencia de 2, el redondeo no cambia nada (c_r = |C| / 2**r exacto).
 Costo teorico exacto, en consultas:
-    T(|C|, n0, n) = sum_{r=0}^{R-1} c_r * n_r,   R = ceil(log2 |C|) = 12
+    T(|C|, n0, n) = sum_{r=0}^{R-1} c_r * n_r,   R = ceil(log2 |C|) = 15
 Complejidad: O(|C| log |C|) con n0 constante.
 
 Detalles de implementacion (el documento no los fija):

@@ -20,6 +20,7 @@ from instancias import C_TOTAL, K, TAMANOS_N, Evaluador, generar_modelo
 from backtracking import CotaOptimista, backtracking, cota_trivial
 from successive_halving import (N0, construir_configuraciones, costo_teorico,
                                 successive_halving)
+from ucb1 import reparto_uniforme, ucb1
 from coordinate_search import (EVALS_POR_PASADA, N0 as N0_LOCAL,
                                SEMILLA_INICIAL, configuracion_inicial,
                                coordinate_search, precision_exacta)
@@ -171,13 +172,30 @@ def analisis_arranques(cobertura, instancias, optimos):
               f"{min(accs):>18.4f}")
 
 
+def experimento_reparto(cobertura, instancias):
+    """Algoritmo 4: una corrida de cada reparto con B (la comparacion completa
+    con varios presupuestos y repeticiones esta en comparacion_reparto.py)."""
+    configs = construir_configuraciones(cobertura)
+    n = max(TAMANOS_N)
+    print(f"\nReparto del presupuesto B = {B} (n = {n}): uniforme frente a UCB1")
+    for nombre, algoritmo in (("uniforme", reparto_uniforme), ("UCB1", ucb1)):
+        ev = Evaluador(instancias)
+        r = algoritmo(ev, configs, n, B)
+        assert ev.consultas <= B
+        acc = precision_exacta(r["config"], cobertura, instancias, n)
+        print(f"{nombre:>9}: consultas={ev.consultas:>7}  config={r['config']}  "
+              f"Acc exacta={acc:.4f}")
+
+
 def main():
     cobertura, instancias = generar_modelo()
     optimos = experimento_alg1(cobertura, instancias)
     experimento_alg2(cobertura, instancias, optimos)
     experimento_alg3(cobertura, instancias, optimos)
     analisis_arranques(cobertura, instancias, optimos)
+    experimento_reparto(cobertura, instancias)
 
 
 if __name__ == "__main__":
     main()
+    

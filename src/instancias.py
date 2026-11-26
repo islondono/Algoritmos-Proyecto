@@ -5,7 +5,8 @@ Sigue la correspondencia con Cobertura Maxima (seccion 4.4 del documento):
   - Universo: 12 reglas comunes a todas las instancias (R0..R11).
   - Cada opcion de cada categoria satisface cada regla con prob. 0.20;
     las coberturas se generan una vez y quedan fijas (semilla).
-  - Cada instancia exige un subconjunto aleatorio de 1 a 12 reglas.
+  - Cada instancia exige un subconjunto aleatorio de 1 a MAX_REGLAS_INSTANCIA
+    reglas (5, como en el cuaderno del Oraculo: "hasta 5 restricciones").
   - Una configuracion satisface la UNION de las reglas de sus 5 opciones.
   - f(c, i) = 1 si esa union cubre todas las reglas que exige la instancia i.
 
@@ -14,12 +15,13 @@ Unidad de costo: una consulta = una llamada a Evaluador.f.
 """
 import random
 
-# Estructura de C: opciones por categoria; producto = 3840, k_max = 8.
-# Que categoria tiene cuantas opciones es una asignacion arbitraria (permutable).
-K = (5, 6, 8, 4, 4)
-CATEGORIAS = ("Rol", "Estrategia", "Formato", "Verificacion", "Recordatorio")
+# Estructura de C segun el cuaderno del Oraculo: 5 ranuras con 8 opciones cada
+# una, producto = 8**5 = 32768, k_max = 8.
+K = (8, 8, 8, 8, 8)
+CATEGORIAS = ("Rol", "Estrategia", "Formato", "Estilo", "Cierre")
 
 N_REGLAS = 12            # universo comun R0..R11
+MAX_REGLAS_INSTANCIA = 5 # cada instancia exige de 1 a 5 reglas (cambiar a 12 = version anterior)
 P_COBERTURA = 0.20       # prob. de que una opcion satisfaga una regla
 TAMANOS_N = (30, 60, 90, 120, 150)
 N_MAX = max(TAMANOS_N)
@@ -33,7 +35,7 @@ def total_configuraciones():
     return total
 
 
-C_TOTAL = total_configuraciones()   # 3840
+C_TOTAL = total_configuraciones()   # 32768
 
 
 def reglas_de(mascara):
@@ -63,7 +65,7 @@ def generar_modelo(semilla=SEMILLA):
 
     instancias = []
     for _ in range(N_MAX):
-        cantidad = rng.randint(1, N_REGLAS)
+        cantidad = rng.randint(1, MAX_REGLAS_INSTANCIA)
         mascara = 0
         for r in rng.sample(range(N_REGLAS), cantidad):
             mascara |= 1 << r

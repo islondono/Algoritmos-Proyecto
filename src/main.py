@@ -9,7 +9,7 @@ Algoritmo 1: compara el peor caso (cota 1.0, no poda) con la cota optimista.
 Algoritmo 2: Successive Halving; se compara su costo medido con la formula
   teorica y su resultado con el optimo encontrado por el Algoritmo 1.
 Algoritmo 3: busqueda local por coordenadas; ademas de una ejecucion desde la
-  configuracion inicial fijada, se lanza desde las 3840 configuraciones
+  configuracion inicial fijada, se lanza desde las 32768 configuraciones
   posibles para medir el riesgo de quedar atrapado en optimos locales.
 """
 import time
@@ -24,7 +24,7 @@ from coordinate_search import (EVALS_POR_PASADA, N0 as N0_LOCAL,
                                SEMILLA_INICIAL, configuracion_inicial,
                                coordinate_search, precision_exacta)
 
-B = 62610   # presupuesto fijado con el equipo
+B = 535252   # presupuesto: costo exacto de Successive Halving con |C| = 32768, n = 150
 
 
 def correr_alg1(nombre, n, cobertura, instancias):
@@ -50,7 +50,7 @@ def experimento_alg1(cobertura, instancias):
     """Imprime la tabla del Algoritmo 1 y devuelve {n: Acc optimo}."""
     print("Algoritmo 1: Backtracking con poda")
     print(f"{'n':>4} {'cota':>9} {'tiempo (s)':>11} {'consultas':>10} "
-          f"{'3840*n':>8} {'ahorro':>7} {'nodos':>6} {'hojas':>6} "
+          f"{'|C|*n':>8} {'ahorro':>7} {'nodos':>6} {'hojas':>6} "
           f"{'podas':>6} {'% evaluado':>11} {'chequeos':>9} {'mejor Acc':>10}")
     optimos = {}
     for n in TAMANOS_N:
@@ -108,7 +108,7 @@ def experimento_alg2(cobertura, instancias, optimos):
 def experimento_alg3(cobertura, instancias, optimos):
     """Tabla del Algoritmo 3 desde la configuracion inicial fijada."""
     inicial = configuracion_inicial()
-    cota_max = (N0_LOCAL + 1) * EVALS_POR_PASADA * N0_LOCAL   # 31*27*30
+    cota_max = (N0_LOCAL + 1) * EVALS_POR_PASADA * N0_LOCAL   # 31*40*30
     assert cota_max <= B
 
     print(f"\nAlgoritmo 3: Busqueda local por coordenadas (n0 = {N0_LOCAL}, "

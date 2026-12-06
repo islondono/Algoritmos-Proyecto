@@ -1,17 +1,3 @@
-"""
-Proyecto ADA 2026-2 - Ejecucion del experimento (Algoritmos 1, 2 y 3).
-Uso: python main.py
-
-Algoritmo 1: compara el peor caso (cota 1.0, no poda) con la cota optimista.
-  consultas = evaluaciones f(c, i) (costo en GPU en el escenario del documento)
-  chequeos  = comprobaciones de la cota (n por cada nodo evaluado); se
-              reportan aparte, no son consultas al modelo.
-Algoritmo 2: Successive Halving; se compara su costo medido con la formula
-  teorica y su resultado con el optimo encontrado por el Algoritmo 1.
-Algoritmo 3: busqueda local por coordenadas; ademas de una ejecucion desde la
-  configuracion inicial fijada, se lanza desde las 32768 configuraciones
-  posibles para medir el riesgo de quedar atrapado en optimos locales.
-"""
 import time
 from itertools import product
 from math import ceil, log2
@@ -25,30 +11,27 @@ from coordinate_search import (EVALS_POR_PASADA, N0 as N0_LOCAL,
                                SEMILLA_INICIAL, configuracion_inicial,
                                coordinate_search, precision_exacta)
 
-B = 535252   # presupuesto: costo exacto de Successive Halving con |C| = 32768, n = 150
-
+B = 535252   #Presupuesto: Costo exacto de Successive Halving con |C| = 32768, n = 150
 
 def correr_alg1(nombre, n, cobertura, instancias):
     ev = Evaluador(instancias)
     if nombre == "1.0":
         cota = cota_trivial
-        chequeos = lambda: 0  # noqa: E731
+        chequeos = lambda: 0
     else:
         c = CotaOptimista(cobertura, instancias, n)
         cota = c
-        chequeos = lambda: c.chequeos  # noqa: E731
+        chequeos = lambda: c.chequeos
     t0 = time.perf_counter()
     r = backtracking(ev, cobertura, n, cota)
     t = time.perf_counter() - t0
 
-    # Control: toda hoja se evalua o se poda, y cada hoja evaluada cuesta n.
     assert r["hojas"] + r["hojas_podadas"] == C_TOTAL
     assert ev.consultas == r["hojas"] * n
     return r, t, ev.consultas, chequeos()
 
-
 def experimento_alg1(cobertura, instancias):
-    """Imprime la tabla del Algoritmo 1 y devuelve {n: Acc optimo}."""
+    #Imprime la tabla del algoritmo 1 y devuelve {n: Acc optimo}.
     print("Algoritmo 1: Backtracking con poda")
     print(f"{'n':>4} {'cota':>9} {'tiempo (s)':>11} {'consultas':>10} "
           f"{'|C|*n':>8} {'ahorro':>7} {'nodos':>6} {'hojas':>6} "
@@ -66,15 +49,14 @@ def experimento_alg1(cobertura, instancias):
                   f"{C_TOTAL * n:>8} {ahorro:>6.1f}% {r['nodos']:>6} "
                   f"{r['hojas']:>6} {r['podas']:>6} {pct:>10.1f}% "
                   f"{chequeos:>9} {r['acc']:>10.4f}")
-        # La poda no debe cambiar el resultado del algoritmo exacto.
+            
         assert resultados["1.0"]["config"] == resultados["optimista"]["config"]
         assert resultados["1.0"]["acc"] == resultados["optimista"]["acc"]
         optimos[n] = resultados["optimista"]["acc"]
     return optimos
 
-
 def experimento_alg2(cobertura, instancias, optimos):
-    """Imprime la tabla del Algoritmo 2 (Successive Halving)."""
+    #Imprime la tabla del algoritmo 2 (Successive Halving).
     R = ceil(log2(C_TOTAL))
     cota_teorica = C_TOTAL * N0 * R
     configs = construir_configuraciones(cobertura)
@@ -91,8 +73,7 @@ def experimento_alg2(cobertura, instancias, optimos):
         t = time.perf_counter() - t0
 
         teorico = costo_teorico(C_TOTAL, n)
-        # Controles: el costo medido es exactamente la formula, cabe en B y
-        # no supera |C|*n0*R.
+
         assert ev.consultas == teorico
         assert sum(x["costo"] for x in r["rondas"]) == teorico
         assert ev.consultas <= B
@@ -105,9 +86,8 @@ def experimento_alg2(cobertura, instancias, optimos):
               f"{r['acc']:>12.4f} {optimos[n]:>11.4f} "
               f"{'si' if es_optimo else 'no':>8}  {r['config']}")
 
-
 def experimento_alg3(cobertura, instancias, optimos):
-    """Tabla del Algoritmo 3 desde la configuracion inicial fijada."""
+    #Tabla del algoritmo 3 desde la configuracion inicial fijada.
     inicial = configuracion_inicial()
     cota_max = (N0_LOCAL + 1) * EVALS_POR_PASADA * N0_LOCAL   # 31*40*30
     assert cota_max <= B
@@ -125,7 +105,6 @@ def experimento_alg3(cobertura, instancias, optimos):
         r = coordinate_search(ev, cobertura, inicial)
         t = time.perf_counter() - t0
 
-        # Controles: costo = I * sum(k_i) * n0, I <= n0 + 1, cabe en B.
         assert ev.consultas == r["pasadas"] * EVALS_POR_PASADA * N0_LOCAL
         assert r["pasadas"] <= N0_LOCAL + 1
         assert ev.consultas <= cota_max
@@ -137,12 +116,8 @@ def experimento_alg3(cobertura, instancias, optimos):
               f"{acc_n:>11.4f} {optimos[n]:>11.4f} "
               f"{'si' if es_optimo else 'no':>8}  {r['config']}")
 
-
 def analisis_arranques(cobertura, instancias, optimos):
-    """
-    Riesgo de optimos locales: la busqueda local desde TODAS las
-    configuraciones iniciales posibles (exhaustivo, sin azar en el arranque).
-    """
+    #Riesgo de optimos locales: La busqueda local desde TODAS las configuraciones iniciales posibles (exhaustivo, sin azar en el arranque).
     print(f"\nArranques multiples: busqueda local desde las {C_TOTAL} "
           f"configuraciones iniciales")
     finales = []
@@ -171,10 +146,8 @@ def analisis_arranques(cobertura, instancias, optimos):
         print(f"{n:>4} {pct:>18.1f}% {sum(accs) / C_TOTAL:>17.4f} "
               f"{min(accs):>18.4f}")
 
-
 def experimento_reparto(cobertura, instancias):
-    """Algoritmo 4: una corrida de cada reparto con B (la comparacion completa
-    con varios presupuestos y repeticiones esta en comparacion_reparto.py)."""
+    #Algoritmo 4: Una corrida de cada reparto con B.
     configs = construir_configuraciones(cobertura)
     n = max(TAMANOS_N)
     print(f"\nReparto del presupuesto B = {B} (n = {n}): uniforme frente a UCB1")
@@ -186,7 +159,6 @@ def experimento_reparto(cobertura, instancias):
         print(f"{nombre:>9}: consultas={ev.consultas:>7}  config={r['config']}  "
               f"Acc exacta={acc:.4f}")
 
-
 def main():
     cobertura, instancias = generar_modelo()
     optimos = experimento_alg1(cobertura, instancias)
@@ -194,7 +166,6 @@ def main():
     experimento_alg3(cobertura, instancias, optimos)
     analisis_arranques(cobertura, instancias, optimos)
     experimento_reparto(cobertura, instancias)
-
 
 if __name__ == "__main__":
     main()

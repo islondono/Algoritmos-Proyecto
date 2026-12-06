@@ -1,55 +1,19 @@
-"""
-Proyecto ADA 2026-2 - Algoritmo 1: Backtracking con poda por cota superior.
-
-Arbol de 5 niveles (una categoria por nivel). Cada hoja es una configuracion
-completa y se evalua sobre las n instancias (costo n consultas).
-Peor caso (la poda no descarta ramas): T(|C|, n) = |C|*n = 32768*n.
-
-Medicion de poda: ademas de las consultas, se cuenta cuantas ramas se podan y
-cuantas hojas (configuraciones) se dejan de evaluar. Invariante de control:
-    hojas evaluadas + hojas podadas = |C|
-
-Una cota es una funcion cota(mascara, profundidad) -> float, donde `mascara`
-son las reglas ya cubiertas por las categorias elegidas hasta ese nodo.
-"""
 from math import prod
 
-from instancias import K, Evaluador  # noqa: F401  (Evaluador se usa desde main)
+from instancias import K, Evaluador
 
 N_CATEGORIAS = len(K)
 
-# HOJAS_BAJO[d] = cuantas hojas cuelgan de un nodo de profundidad d.
 HOJAS_BAJO = [prod(K[d:]) for d in range(N_CATEGORIAS + 1)]
 
-
 def cota_trivial(mascara, profundidad):
-    """
-    Cota 1.0: valida (ninguna precision la supera) y gratuita. Como la poda
-    exige cota < mejor_acc y mejor_acc <= 1, con ella nunca se poda:
-    reproduce el peor caso del documento.
-    """
     return 1.0
 
-
 class CotaOptimista:
-    """
-    Cota superior optimista para el modelo de satisfaccion de reglas.
-
-    En un nodo con reglas ya cubiertas M, la mejor cobertura que cualquier
-    hoja de ese subarbol puede alcanzar es
-        M  |  (union de TODAS las opciones de las categorias restantes).
-    La cota es la fraccion de las n instancias que esa cobertura optimista
-    satisface. Es valida porque satisfacer una instancia es monotono en la
-    cobertura (mas reglas cubiertas nunca deja de satisfacer una instancia).
-
-    Costo: n comprobaciones de contencion de conjuntos por nodo evaluado.
-    NO son consultas al modelo (f); se cuentan aparte en `chequeos`.
-    """
 
     def __init__(self, cobertura, instancias, n):
         self.n = n
         self.instancias = instancias[:n]
-        # resto[d] = reglas que podrian aportar las categorias d..4
         self.resto = [0] * (N_CATEGORIAS + 1)
         for d in range(N_CATEGORIAS - 1, -1, -1):
             union = 0
@@ -65,17 +29,7 @@ class CotaOptimista:
                           if (optimista & req) == req)
         return satisfechas / self.n
 
-
 def backtracking(ev, cobertura, n, cota=cota_trivial):
-    """
-    Devuelve un diccionario con:
-      config         tupla de indices de opcion elegidos en cada categoria
-      acc            mejor precision encontrada (sobre las n instancias)
-      nodos          nodos visitados del arbol
-      hojas          configuraciones evaluadas (cada una cuesta n consultas)
-      podas          ramas descartadas por la cota
-      hojas_podadas  configuraciones que dejaron de evaluarse por esas podas
-    """
     estado = {"acc": -1.0, "config": None, "nodos": 0, "hojas": 0,
               "podas": 0, "hojas_podadas": 0}
 
@@ -91,7 +45,7 @@ def backtracking(ev, cobertura, n, cota=cota_trivial):
         for opcion in range(K[nivel]):
             hijo = parcial + (opcion,)
             mascara_hijo = mascara | cobertura[nivel][opcion]
-            # Poda: se descarta la rama si su cota no puede superar la mejor.
+
             if (nivel + 1 < N_CATEGORIAS
                     and cota(mascara_hijo, nivel + 1) < estado["acc"]):
                 estado["podas"] += 1

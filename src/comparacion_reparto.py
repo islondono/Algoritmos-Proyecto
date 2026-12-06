@@ -1,20 +1,3 @@
-"""
-Proyecto ADA 2026-2 - Algoritmo 4 / variante UCB1:
-comparacion del reparto uniforme y del reparto adaptativo (UCB1) con el MISMO
-presupuesto B de consultas.
-
-Uso: python comparacion_reparto.py [repeticiones]     (por defecto 50)
-
-Para cada presupuesto B se repite cada esquema con REPS semillas (cambia el
-orden aleatorio de las instancias y los empates). Como f es determinista, la
-variacion entre repeticiones viene solo de ese orden. Se reporta la calidad de
-la configuracion elegida, medida con la precision exacta sobre las n = 150
-instancias (esa medicion NO consume consultas):
-  - % de repeticiones en que se elige una configuracion con Acc = 1,0 (optimo)
-  - Acc exacta media, y minima, de la configuracion elegida
-
-Salida (carpeta resultados/): reparto_presupuesto.csv y reparto_presupuesto.png
-"""
 import csv
 import os
 import sys
@@ -22,15 +5,15 @@ import time
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt                      # noqa: E402
+import matplotlib.pyplot as plt
 
-from instancias import C_TOTAL, N_MAX, Evaluador, generar_modelo       # noqa: E402
-from successive_halving import construir_configuraciones                # noqa: E402
-from coordinate_search import precision_exacta                          # noqa: E402
-from ucb1 import reparto_uniforme, ucb1                                 # noqa: E402
+from instancias import C_TOTAL, N_MAX, Evaluador, generar_modelo
+from successive_halving import construir_configuraciones
+from coordinate_search import precision_exacta
+from ucb1 import reparto_uniforme, ucb1
 
-N = N_MAX                                   # n = 150
-B_PROYECTO = 535252                         # presupuesto fijado para el proyecto
+N = N_MAX #n = 150
+B_PROYECTO = 535252
 PRESUPUESTOS = (C_TOTAL, 2 * C_TOTAL, 4 * C_TOTAL, 8 * C_TOTAL, B_PROYECTO)
 CARPETA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resultados")
 
@@ -39,10 +22,8 @@ NOMBRE = {UNIFORME: "Reparto uniforme", UCB: "Reparto adaptativo (UCB1)"}
 COLOR = {UNIFORME: "#2a78d6", UCB: "#eb6834"}
 SUPERFICIE, TINTA, TINTA_2, REJILLA, EJE = "#fcfcfb", "#0b0b0b", "#52514e", "#e1e0d9", "#c3c2b7"
 
-
 def espaciado(x):
     return f"{int(round(x)):,}".replace(",", " ")
-
 
 def correr(cobertura, instancias, configs, reps):
     filas = []
@@ -52,7 +33,7 @@ def correr(cobertura, instancias, configs, reps):
             for semilla in range(reps):
                 ev = Evaluador(instancias)
                 r = algoritmo(ev, configs, N, B, semilla)
-                assert ev.consultas <= B          # nunca se excede el presupuesto
+                assert ev.consultas <= B
                 accs.append(precision_exacta(r["config"], cobertura, instancias, N))
                 gastadas.append(ev.consultas)
             filas.append({
@@ -68,13 +49,11 @@ def correr(cobertura, instancias, configs, reps):
                   f"Acc minima={f['acc_minima']:.3f}", flush=True)
     return filas
 
-
 def escribir_csv(filas, ruta):
     with open(ruta, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(filas[0]))
         w.writeheader()
         w.writerows(filas)
-
 
 def grafica(filas, ruta):
     plt.rcParams.update({
@@ -122,7 +101,6 @@ def grafica(filas, ruta):
     fig.savefig(ruta, dpi=200)
     plt.close(fig)
 
-
 def main():
     reps = int(sys.argv[1]) if len(sys.argv) > 1 else 50
     os.makedirs(CARPETA, exist_ok=True)
@@ -133,7 +111,6 @@ def main():
     escribir_csv(filas, os.path.join(CARPETA, "reparto_presupuesto.csv"))
     grafica(filas, os.path.join(CARPETA, "reparto_presupuesto.png"))
     print(f"\nListo en {time.time() - t0:.0f} s. Archivos en {CARPETA}")
-
 
 if __name__ == "__main__":
     main()

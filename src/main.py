@@ -55,36 +55,55 @@ def experimento_alg1(cobertura, instancias):
         optimos[n] = resultados["optimista"]["acc"]
     return optimos
 
+
 def experimento_alg2(cobertura, instancias, optimos):
-    #Imprime la tabla del algoritmo 2 (Successive Halving).
-    R = ceil(log2(C_TOTAL))
-    cota_teorica = C_TOTAL * N0 * R
+
     configs = construir_configuraciones(cobertura)
 
-    print(f"\nAlgoritmo 2: Successive Halving "
-          f"(n0 = {N0}, R = {R}, |C|*n0*R = {cota_teorica}, B = {B})")
-    print(f"{'n':>4} {'tiempo (s)':>11} {'consultas':>10} {'T teorico':>10} "
-          f"{'consultas/B':>12} {'rondas':>7} {'Acc hallado':>12} "
-          f"{'Acc optimo':>11} {'optimo?':>8}  config")
+    print("\nAlgoritmo 2: Successive Halving modificado")
+    print("Dos listas, dos finalistas por lista y mejora local sobre 100 instancias")
+    print(f"Presupuesto de referencia B = {B}")
+
+    print(f"{'n':>4} {'tiempo (s)':>11} {'consultas':>11} "
+          f"{'consultas/B':>12} {'Acc (n)':>10} "
+          f"{'Acc (100)':>11} {'Acc optimo':>11} "
+          f"{'optimo?':>8} {'mejoras':>8}  config")
+
     for n in TAMANOS_N:
         ev = Evaluador(instancias)
         t0 = time.perf_counter()
-        r = successive_halving(ev, configs, n)
+        r = successive_halving(ev, configs, n, cobertura)
         t = time.perf_counter() - t0
 
-        teorico = costo_teorico(C_TOTAL, n)
+        acc_n = sum(
+            1 for req in instancias[:n]
+            if (r["mascara"] & req) == req
+        ) / n if "mascara" in r else None
 
-        assert ev.consultas == teorico
-        assert sum(x["costo"] for x in r["rondas"]) == teorico
-        assert ev.consultas <= B
-        assert ev.consultas <= cota_teorica
-        assert len(r["rondas"]) == R
+        if acc_n is None:
+            mascara = 0
+            for cat, opcion in enumerate(r["config"]):
+                mascara |= cobertura[cat][opcion]
 
-        es_optimo = r["acc"] == optimos[n]
-        print(f"{n:>4} {t:>11.4f} {ev.consultas:>10} {teorico:>10} "
-              f"{ev.consultas / B:>11.1%} {len(r['rondas']):>7} "
-              f"{r['acc']:>12.4f} {optimos[n]:>11.4f} "
-              f"{'si' if es_optimo else 'no':>8}  {r['config']}")
+            acc_n = sum(
+                1 for req in instancias[:n]
+                if (mascara & req) == req
+            ) / n
+
+        es_optimo = acc_n == optimos[n]
+
+        print(f"{n:>4} {t:>11.4f} {ev.consultas:>11} "
+              f"{ev.consultas / B:>11.1%} {acc_n:>10.4f} "
+              f"{r['acc']:>11.4f} {optimos[n]:>11.4f} "
+              f"{'si' if es_optimo else 'no':>8} "
+              f"{r['iteraciones_mejora']:>8}  {r['config']}")
+
+        print(f"     Grupo ganador: {r['grupo_ganador']}")
+        print(f"     Finalistas lista 1: "
+              f"{len(r['finalistas_lista_1'])}")
+        print(f"     Finalistas lista 2: "
+              f"{len(r['finalistas_lista_2'])}")
+
 
 def experimento_alg3(cobertura, instancias, optimos):
     #Tabla del algoritmo 3 desde la configuracion inicial fijada.
